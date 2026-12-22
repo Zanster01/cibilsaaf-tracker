@@ -1,0 +1,9 @@
+[
+  {"bureau": "CIBIL", "lender": "Alpha Bank", "account_ref": "XXXX4821",
+   "account_type": "Credit Card", "balance": 0, "status": "Closed",
+   "opened_date": "2021-03-14", "last_reported": "2026-11-30"},
+  {"bureau": "Experian", "lender": "ALPHA BANK LTD", "account_ref": "XXXX4821",
+   "account_type": "Credit Card", "balance": 12500, "status": "Active",
+   "opened_date": "2021-03-14", "last_reported": "2026-11-30",
+   "dispute_filed_date": "2026-11-10"}
+]

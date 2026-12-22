@@ -1,0 +1,14 @@
+bureau,lender,account_ref,account_type,balance,status,opened_date,last_reported,dispute_filed_date,dispute_resolved_date
+CIBIL,Alpha Bank,XXXX4821,Credit Card,0,Closed,2021-03-14,2026-11-30,,
+Experian,ALPHA BANK LTD,XXXX4821,Credit Card,12500,Active,2021-03-14,2026-11-30,2026-11-10,
+CRIF,Alpha Bk,XXXX4821,Credit Card,12500,Active,2021-03-14,2026-10-31,,
+CIBIL,Beta Finance,XXXX9034,Personal Loan,48200,Active,2023-06-01,2026-11-30,,
+Experian,Beta Fin,XXXX9034,Personal Loan,47950,Active,2023-06-01,2026-11-30,,
+Equifax,Beta Finance Ltd,XXXX9034,Personal Loan,48200,Active,2023-06-01,2026-11-15,,
+CRIF,Beta Finance,XXXX9034,Personal Loan,48200,Active,2023-06-01,2026-11-30,,
+CIBIL,Gamma Cards,XXXX7710,Credit Card,89999,Active,2024-01-20,2026-11-30,2026-11-01,
+Experian,Gamma Cards,XXXX7710,Credit Card,89999,Active,2024-01-20,2026-11-30,2026-11-01,2026-11-25
+CIBIL,Delta NBFC,XXXX2205,Consumer Loan,15000,Active,2022-09-10,2026-11-30,,
+Experian,Delta NBFC,XXXX2205,Consumer Loan,15000,Active,2022-09-10,2026-11-30,,
+Equifax,Delta NBFC Ltd,XXXX2205,Consumer Loan,15000,Active,2022-09-10,2026-11-30,,
+CRIF,Delta NBFC,XXXX2205,Consumer Loan,15000,Active,2022-09-10,2026-11-30,2026-12-15,
