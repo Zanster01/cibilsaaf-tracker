@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cibilsaaf-tracker"
+version = "0.1.0"
+description = "Diff synthetic 4-bureau credit account data (CIBIL/Experian/Equifax/CRIF) and clock dispute deadlines + Rs 100/day compensation. Offline, stdlib only."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Tushar Parihar (Zanster01)" }]
+keywords = ["india", "cibil", "credit-report", "dispute", "fintech", "offline"]
+
+[project.scripts]
+cibilsaaf = "cibilsaaf.cli:main"
+
+[tool.setuptools]
+packages = ["cibilsaaf"]

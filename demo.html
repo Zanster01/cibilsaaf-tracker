@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CIBILSaaf Tracker — offline demo (fictional data)</title>
+<style>
+  body{font-family:system-ui,sans-serif;max-width:860px;margin:2rem auto;padding:0 1rem;line-height:1.5}
+  table{border-collapse:collapse;width:100%;margin:1rem 0}
+  th,td{border:1px solid #ccc;padding:.45rem .6rem;text-align:right}
+  th:first-child,td:first-child{text-align:left}
+  .missing{color:#999}.issue{color:#b71c1c;text-align:left;font-size:.92rem}
+  .ok{color:#2e7d32;text-align:left;font-size:.92rem}
+  .overdue{color:#b71c1c;font-weight:700}
+  footer{margin-top:2rem;color:#666;font-size:.9rem}
+  .warn{background:#fff8e1;border:1px solid #f9a825;padding:.7rem 1rem;border-radius:6px}
+</style>
+</head>
+<body>
+<h1>CIBILSaaf Tracker 🇮🇳</h1>
+<p>Same account, four bureaus (CIBIL · Experian · Equifax · CRIF) — what differs,
+which dispute deadlines are overdue, and what the ₹100/day compensation clock says.
+<strong>100% offline.</strong> This page mirrors the Python engine in this repo.</p>
+<p class="warn">⚠️ <strong>Fictional data only.</strong> Never type a real PAN, account number
+or credit report into any demo — including this one. Calculator, not legal advice;
+verify current RBI directions before claiming compensation.</p>
+
+<label>Check disputes as of: <input type="date" id="asof" value="2026-12-22"></label>
+<button onclick="render()">Recalculate</button>
+
+<h2>4-bureau diff</h2>
+<div id="diff"></div>
+
+<h2>Dispute deadline + compensation clock</h2>
+<p>Rule used: 30 calendar days to resolve a dispute, then ₹100 per calendar day of delay.</p>
+<div id="clocks"></div>
+<p><strong id="total"></strong></p>
+
+<footer>Built by Tushar Parihar (Zanster01) · MIT License · All lenders, accounts and
+amounts on this page are invented.</footer>
+
+<script>
+// Fictional sample - mirrors examples/accounts.csv in this repo.
+const BUREAUS = ["CIBIL","Experian","Equifax","CRIF"];
+const ROWS = [
+ {bureau:"CIBIL",lender:"Alpha Bank",ref:"XXXX4821",type:"Credit Card",balance:0,status:"Closed"},
+ {bureau:"Experian",lender:"Alpha Bank",ref:"XXXX4821",type:"Credit Card",balance:12500,status:"Active",filed:"2026-11-10"},
+ {bureau:"CRIF",lender:"Alpha Bank",ref:"XXXX4821",type:"Credit Card",balance:12500,status:"Active"},
+ {bureau:"CIBIL",lender:"Beta Finance",ref:"XXXX9034",type:"Personal Loan",balance:48200,status:"Active"},
+ {bureau:"Experian",lender:"Beta Finance",ref:"XXXX9034",type:"Personal Loan",balance:47950,status:"Active"},
+ {bureau:"Equifax",lender:"Beta Finance",ref:"XXXX9034",type:"Personal Loan",balance:48200,status:"Active"},
+ {bureau:"CRIF",lender:"Beta Finance",ref:"XXXX9034",type:"Personal Loan",balance:48200,status:"Active"},
+ {bureau:"CIBIL",lender:"Gamma Cards",ref:"XXXX7710",type:"Credit Card",balance:89999,status:"Active",filed:"2026-11-01"},
+ {bureau:"Experian",lender:"Gamma Cards",ref:"XXXX7710",type:"Credit Card",balance:89999,status:"Active",filed:"2026-11-01",resolved:"2026-11-25"},
+ {bureau:"CIBIL",lender:"Delta NBFC",ref:"XXXX2205",type:"Consumer Loan",balance:15000,status:"Active"},
+ {bureau:"Experian",lender:"Delta NBFC",ref:"XXXX2205",type:"Consumer Loan",balance:15000,status:"Active"},
+ {bureau:"Equifax",lender:"Delta NBFC",ref:"XXXX2205",type:"Consumer Loan",balance:15000,status:"Active"},
+ {bureau:"CRIF",lender:"Delta NBFC",ref:"XXXX2205",type:"Consumer Loan",balance:15000,status:"Active",filed:"2026-12-15"}
+];
+const inr = n => "₹" + n.toLocaleString("en-IN");
+const DAY = 86400000;
+function render(){
+  const asOf = new Date(document.getElementById('asof').value + "T00:00:00");
+  const groups = {};
+  for(const r of ROWS){ (groups[r.lender+" "+r.ref] ||= []).push(r); }
+  let html = "<table><tr><th>Account</th>" + BUREAUS.map(b=>"<th>"+b+"</th>").join("") + "</tr>";
+  for(const [label, rows] of Object.entries(groups)){
+    const by = {}; rows.forEach(r=>by[r.bureau]=r);
+    html += "<tr><td>"+label+"<br><small>"+rows[0].type+"</small></td>" +
+      BUREAUS.map(b=> by[b] ? "<td>"+inr(by[b].balance)+"<br><small>"+by[b].status+"</small></td>"
+                             : "<td class='missing'>—</td>").join("") + "</tr>";
+    const issues = [];
+    const missing = BUREAUS.filter(b=>!by[b]);
+    if(missing.length) issues.push("Missing from " + missing.join(", "));
+    const bals = rows.map(r=>r.balance), spread = Math.max(...bals)-Math.min(...bals);
+    if(spread>0) issues.push("Balance mismatch (spread "+inr(spread)+")");
+    if(new Set(rows.map(r=>r.status)).size>1)
+      issues.push("Status mismatch: " + rows.map(r=>r.bureau+"="+r.status).join(", "));
+    html += "<tr><td colspan='5' class='"+(issues.length?"issue":"ok")+"'>" +
+      (issues.length ? "⚠️ " + issues.join(" · ") : "✓ Consistent across all bureaus") + "</td></tr>";
+  }
+  document.getElementById('diff').innerHTML = html + "</table>";
+
+  let total = 0;
+  let c = "<table><tr><th>Bureau</th><th>Account</th><th>Filed</th><th>Deadline (+30d)</th><th>State</th><th>Compensation</th></tr>";
+  for(const r of ROWS.filter(r=>r.filed)){
+    const filed = new Date(r.filed+"T00:00:00");
+    const deadline = new Date(filed.getTime() + 30*DAY);
+    const end = r.resolved ? new Date(r.resolved+"T00:00:00") : asOf;
+    const overdue = Math.max(0, Math.round((end-deadline)/DAY));
+    const rupees = overdue*100; total += rupees;
+    const state = r.resolved ? "resolved "+r.resolved
+      : overdue>0 ? "<span class='overdue'>OVERDUE by "+overdue+" day(s)</span>"
+      : Math.round((deadline-end)/DAY)+" day(s) left";
+    c += "<tr><td>"+r.bureau+"</td><td style='text-align:left'>"+r.lender+" "+r.ref+"</td><td>"+r.filed+
+         "</td><td>"+deadline.toISOString().slice(0,10)+"</td><td>"+state+"</td><td>"+inr(rupees)+"</td></tr>";
+  }
+  document.getElementById('clocks').innerHTML = c + "</table>";
+  document.getElementById('total').textContent = "Total compensation clock: " + inr(total);
+}
+render();
+</script>
+</body>
+</html>
